@@ -1,28 +1,41 @@
 #!/usr/bin/env python3
-"""The Dinner Table Argument Line — writes the winning one-liner to /output/entry.txt.
+"""Dinner-table argument line: the burger-with-cutlery verdict.
 
-Deterministic, standard library only. The line states an unpopular food
-opinion that could start an argument at any dinner table: a burger eaten
-with cutlery has stopped being a burger at all.
+Builds one single-sentence, twenty-word argument line for the
+u-hamsyh-the-dinner-table-argument-line-7ea9b9b1 bounty and writes it
+to /output/entry.txt. Pure standard library, fully deterministic.
 """
 
-import os
+from pathlib import Path
 
 LINE = "A burger eaten with a knife and fork is not a burger, it is a salad that lost its way."
 
+OUTPUT_PATH = Path("/output/entry.txt")
 
-def main():
-    # Gate: the entry must be 1-180 UTF-8 characters, one single sentence,
-    # about 25 words at most, and not only whitespace.
-    assert 1 <= len(LINE) <= 180 and LINE.strip(), "line violates entry gate"
-    assert LINE.count(".") == 1 and LINE.endswith("."), "line must be one sentence"
-    assert len(LINE.split()) <= 25, "line exceeds the word cap"
-    out_dir = "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE)
-    print(f"wrote {len(LINE)} chars to {path}")
+
+def build_line() -> str:
+    """Return the single argument line, unchanged.
+
+    Kept as one literal so the wording can never drift between runs.
+    """
+    return LINE
+
+
+def check_line(text: str) -> None:
+    """Enforce the bounty gates before anything is written out."""
+    assert 1 <= len(text) <= 180, f"length {len(text)} outside 1-180"
+    assert text.count(".") == 1 and text.endswith("."), "must be exactly one sentence"
+    words = text.split()
+    assert 1 <= len(words) <= 25, f"word count {len(words)} outside 1-25"
+    assert text == text.strip(), "no leading or trailing whitespace allowed"
+
+
+def main() -> None:
+    text = build_line()
+    check_line(text)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(text + "\n", encoding="utf-8")
+    print(f"Wrote {len(text)} chars, {len(text.split())} words to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
